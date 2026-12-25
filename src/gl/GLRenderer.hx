@@ -122,10 +122,10 @@ class GLRenderer {
 		this.state = state;
 		geo = new Geo();
 		font = new FontAtlas();       // 只读资产数据，不碰 GL
-		bgImage = Image.fromFile("assets/back.png");
+		bgImage = Assets.getImage("assets/back.png");
 		if (bgImage == null) { SLog.log('back.png fromFile null!'); }
 		else {
-			SLog.log('back.png fromFile OK ' + bgImage.width + 'x' + bgImage.height);
+			SLog.log('back.png asset OK ' + bgImage.width + 'x' + bgImage.height);
 			bgW = bgImage.width; bgH = bgImage.height;
 			var u8:Dynamic = bgImage.data;
 			var len:Int = bgW * bgH * 4;

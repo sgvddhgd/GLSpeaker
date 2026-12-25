@@ -1,7 +1,7 @@
 package gl;
 
 import haxe.Json;
-import lime.graphics.Image;
+import lime.utils.Assets;
 
 /**
  * 字体图集：tools/gen_font_atlas.py 预生成的 PNG + JSON。
@@ -19,14 +19,20 @@ class FontAtlas {
 	var pixels:haxe.io.Bytes;
 
 	public function new() {
-		var img = Image.fromFile("assets/font_atlas.png");
+		var jsonStr = Assets.getText("assets/font_atlas.json");
+		if (jsonStr != null) {
+			meta = Json.parse(jsonStr);
+			size = meta.size;
+		}
+
+		var img = Assets.getImage("assets/font_atlas.png");
 		if (img == null) {
-			SLog.log('font_atlas fromFile null!');
+			SLog.log('font_atlas asset missing!');
 			return;
 		}
 		imgW = img.width;
 		imgH = img.height;
-		SLog.log('font_atlas fromFile OK ' + imgW + 'x' + imgH);
+		SLog.log('font_atlas asset OK ' + imgW + 'x' + imgH);
 		// 像素快照（RGBA32）
 		var u8:Dynamic = img.data;
 		if (u8 == null) {
@@ -37,10 +43,6 @@ class FontAtlas {
 		pixels = haxe.io.Bytes.alloc(len);
 		for (i in 0...len) pixels.set(i, u8[i]);
 		SLog.log('font_atlas 像素快照完成 ' + len);
-		// 字形元数据
-		var jsonStr:String = lime.utils.Assets.getText("assets/font_atlas.json");
-		meta = Json.parse(jsonStr);
-		size = meta.size;
 	}
 
 	/** 首帧渲染时调用（GL 上下文已激活） */
@@ -83,6 +85,7 @@ class FontAtlas {
 
 	public function measure(text:String, scale:Float):Float {
 		var cx = 0.0;
+		if (meta == null || meta.chars == null) return text.length * 10 * scale;
 		var chars:Dynamic = meta.chars;
 		for (i in 0...text.length) {
 			var m:Dynamic = Reflect.field(chars, text.charAt(i));
