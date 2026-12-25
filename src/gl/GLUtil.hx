@@ -2,9 +2,9 @@ package gl;
 
 import lime.graphics.opengl.GL;
 import lime.graphics.opengl.GLProgram;
+import lime.system.CFFI;
 
 #if cpp
-import cpp.CFFI;
 #end
 
 /**
