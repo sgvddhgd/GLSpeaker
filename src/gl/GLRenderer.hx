@@ -266,7 +266,6 @@ class GLRenderer {
 		if (frame <= 8) SLog.log('draw#' + frame + ': buildScene 前');
 		buildScene(w, h);
 		geo.syncBytes();
-		geo.syncClientBytes(); // diag10: 客户端数组通道
 		if (frame <= 8) SLog.log('draw#' + frame + ': buildScene 后');
 		if (frame <= 2) {
 			gl.viewport(0, 0, 1, 1);
@@ -299,13 +298,14 @@ class GLRenderer {
 		gl.uniform1i(tUTex, 0);
 		gl.activeTexture(GL.TEXTURE0);
 		if (font.textureId != null) gl.bindTexture(GL.TEXTURE_2D, font.textureId);
-		gl.bindBuffer(GL.ARRAY_BUFFER, null);
+		gl.bindBuffer(GL.ARRAY_BUFFER, vboTex);
+		GLUtil.uploadBuffer(gl, GL.ARRAY_BUFFER, geo.texBytes, geo.texCount * 4);
 		gl.enableVertexAttribArray(tAPos);
-		gl.vertexAttribPointer(tAPos, 2, GL.FLOAT, false, 8, geo.cTPosPtr);
+		gl.vertexAttribPointer(tAPos, 2, GL.FLOAT, false, 32, 0);
 		gl.enableVertexAttribArray(tAUV);
-		gl.vertexAttribPointer(tAUV, 2, GL.FLOAT, false, 8, geo.cTUVPtr);
+		gl.vertexAttribPointer(tAUV, 2, GL.FLOAT, false, 32, 8);
 		gl.enableVertexAttribArray(tAColor);
-		gl.vertexAttribPointer(tAColor, 4, GL.FLOAT, false, 16, geo.cTColPtr);
+		gl.vertexAttribPointer(tAColor, 4, GL.FLOAT, false, 32, 16);
 
 		// Pass1 背景（底层）
 		if (frame <= 1) SLog.log('draw#' + frame + ': bg 绘制前');
@@ -319,11 +319,12 @@ class GLRenderer {
 		if (frame <= 1) SLog.log('draw#' + frame + ': flat 上传前 flatCount=' + geo.flatCount);
 		gl.useProgram(flatProg);
 		gl.uniform2f(fURes, w, h);
-		gl.bindBuffer(GL.ARRAY_BUFFER, null);
+		gl.bindBuffer(GL.ARRAY_BUFFER, vboFlat);
+		GLUtil.uploadBuffer(gl, GL.ARRAY_BUFFER, geo.flatBytes, geo.flatCount * 4);
 		gl.enableVertexAttribArray(fAPos);
-		gl.vertexAttribPointer(fAPos, 2, GL.FLOAT, false, 8, geo.cPosPtr);
+		gl.vertexAttribPointer(fAPos, 2, GL.FLOAT, false, 24, 0);
 		gl.enableVertexAttribArray(fAColor);
-		gl.vertexAttribPointer(fAColor, 4, GL.FLOAT, false, 16, geo.cColPtr);
+		gl.vertexAttribPointer(fAColor, 4, GL.FLOAT, false, 24, 8);
 
 		var flatVerts = Std.int(geo.flatCount / 6); // float 数 → 顶点数
 		gl.uniform2f(fUScale, jelly, jelly);
@@ -343,13 +344,13 @@ class GLRenderer {
 			gl.uniform1i(tUTex, 0);
 			gl.activeTexture(GL.TEXTURE0);
 			gl.bindTexture(GL.TEXTURE_2D, font.textureId);
-			gl.bindBuffer(GL.ARRAY_BUFFER, null);
+			gl.bindBuffer(GL.ARRAY_BUFFER, vboTex);
 			gl.enableVertexAttribArray(tAPos);
-			gl.vertexAttribPointer(tAPos, 2, GL.FLOAT, false, 8, geo.cTPosPtr);
+			gl.vertexAttribPointer(tAPos, 2, GL.FLOAT, false, 32, 0);
 			gl.enableVertexAttribArray(tAUV);
-			gl.vertexAttribPointer(tAUV, 2, GL.FLOAT, false, 8, geo.cTUVPtr);
+			gl.vertexAttribPointer(tAUV, 2, GL.FLOAT, false, 32, 8);
 			gl.enableVertexAttribArray(tAColor);
-			gl.vertexAttribPointer(tAColor, 4, GL.FLOAT, false, 16, geo.cTColPtr);
+			gl.vertexAttribPointer(tAColor, 4, GL.FLOAT, false, 32, 16);
 			gl.drawArrays(GL.TRIANGLES, textStart, textCount);
 			if (frame <= 2) SLog.log('text后 err=' + gl.getError());
 		}
